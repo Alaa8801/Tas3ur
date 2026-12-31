@@ -1,5 +1,5 @@
 {
-  "name": "تسعيرة - إدارة الأسعار والمخزون",
+  "name": "تسعيرة — إدارة الأسعار والمخزون",
   "short_name": "تسعيرة",
   "description": "تطبيق تسعيرة لمتابعة الأسعار، الباركود و IMEI، البيع، وسعر الصرف مع Google Sheets",
   "start_url": "./",
@@ -12,13 +12,13 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2316a34a'/%3E%3Crect x='34' y='34' width='124' height='124' rx='28' fill='%230b0f0c'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='74' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23ffffff'/%3E%3Crect x='14' y='14' width='164' height='164' rx='36' fill='%23eef8f1' stroke='%2316a34a' stroke-width='6'/%3E%3Cpath d='M48 72V54h18M126 54h18v18M48 120v18h18M126 138h18v-18' fill='none' stroke='%230b0f0c' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='66' y='74' width='8' height='44' rx='3' fill='%230b0f0c'/%3E%3Crect x='82' y='74' width='14' height='44' rx='3' fill='%2316a34a'/%3E%3Crect x='104' y='74' width='6' height='44' rx='3' fill='%230b0f0c'/%3E%3Crect x='118' y='74' width='10' height='44' rx='3' fill='%230b0f0c'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2316a34a'/%3E%3Crect x='88' y='88' width='336' height='336' rx='72' fill='%230b0f0c'/%3E%3Ctext x='256' y='318' font-family='Arial,sans-serif' font-size='200' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Crect x='36' y='36' width='440' height='440' rx='92' fill='%23eef8f1' stroke='%2316a34a' stroke-width='14'/%3E%3Cpath d='M126 190v-48h48M338 142h48v48M126 322v48h48M338 370h48v-48' fill='none' stroke='%230b0f0c' stroke-width='20' stroke-linecap='round'/%3E%3Crect x='176' y='196' width='22' height='120' rx='8' fill='%230b0f0c'/%3E%3Crect x='218' y='196' width='38' height='120' rx='8' fill='%2316a34a'/%3E%3Crect x='276' y='196' width='18' height='120' rx='8' fill='%230b0f0c'/%3E%3Crect x='314' y='196' width='26' height='120' rx='8' fill='%230b0f0c'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
