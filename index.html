@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تسعيرة — إدارة الأسعار والمخزون</title>
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="تسعيرة" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6fbf7;
+      --surface: #ffffff;
+      --surface-soft: #eef8f1;
+      --accent: #16a34a;
+      --accent-2: #22c55e;
+      --accent-glow: rgba(22, 163, 74, 0.16);
+      --ink: #0b0f0c;
+      --muted: #5b6b60;
+      --line: #dcebe1;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 4px 16px rgba(11, 15, 12, 0.05);
+      --shadow-md: 0 12px 32px rgba(11, 15, 12, 0.08);
+      --nav-h: 76px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + 28px);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.12), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(22, 163, 74, 0.08), transparent 36%);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 19px;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(11, 15, 12, 0.18);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      top: -2px;
+      left: -2px;
+      border: 2px solid #fff;
+    }
+
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.1; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-pill.connected .sync-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .sync-pill.syncing .sync-dot { background: var(--warn); animation: pulse 1s infinite; }
+    .sync-pill.error .sync-dot { background: var(--danger); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .install-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .install-btn.show { display: inline-flex; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 18px 16px 12px; }
+
+    .page { display: none; animation: fadeIn 0.22s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .page-title { font-size: 21px; font-weight: 800; margin: 0; }
+    .page-desc { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-dark {
+      background: var(--ink);
+      color: #fff;
+      border: 1px solid #1f2922;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+
+    .rate-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .rate-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rate-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .rate-val { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .rate-val span { font-size: 12px; color: var(--accent); font-weight: 700; }
+
+    .badge-black {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: var(--surface-soft);
+      color: var(--accent);
+      border: 1px solid #bbf7d0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .section-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .nav-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-tile .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .nav-tile.featured {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .nav-tile.featured .tile-icon {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .nav-tile.featured .tile-sub { color: #a7b8ad; }
+
+    .tile-title { font-size: 15.5px; font-weight: 800; }
+    .tile-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--ink); }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .form-grid.two { grid-template-columns: repeat(2, 1fr); } }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .input-wrap { display: flex; gap: 8px; align-items: stretch; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #15803d; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 10px; }
+
+    .imei-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--ink);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .chip button {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .product-list { display: grid; gap: 10px; }
+
+    .product-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .product-name { font-size: 15.5px; font-weight: 800; }
+    .product-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .price-pair { text-align: left; }
+    .price-usd { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .price-syp { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+
+    .lookup-hero {
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .lookup-result-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .detail-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+
+    .detail-box .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .detail-box .v { font-size: 14.5px; font-weight: 800; margin-top: 2px; word-break: break-all; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 40;
+      padding: 0 6px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    .nav-scan-wrap { position: relative; display: flex; justify-content: center; align-items: center; height: 100%; }
+
+    .nav-scan-fab {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      background: var(--ink);
+      color: #fff;
+      border: 4px solid var(--surface);
+      box-shadow: 0 10px 24px rgba(11, 15, 12, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translateY(-16px);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .nav-scan-fab:hover { background: var(--accent); transform: translateY(-19px); }
+    .nav-scan-fab span { font-size: 9.5px; font-weight: 800; margin-top: 1px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 12, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body { padding: 16px; }
+    #qr-reader { width: 100%; border-radius: var(--radius-sm); overflow: hidden; background: #0b0f0c; min-height: 240px; }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      border-right: 4px solid var(--accent-2);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    pre.code-box {
+      background: var(--ink);
+      color: #dcfce7;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      overflow-x: auto;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+      max-height: 290px;
+    }
+
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">ت</div>
+      <div>
+        <div class="brand-title">تسعيرة</div>
+        <div class="brand-sub">أسعار فورية • باركود &amp; IMEI</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installAppBtn" class="install-btn" type="button" onclick="installPWA()">⬇ تثبيت</button>
+      <button id="syncPill" class="sync-pill" onclick="navigate('settings')" title="حالة الربط مع Google Sheets">
+        <span class="sync-dot"></span>
+        <span id="syncText">محلي</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="page-home" class="page active">
+      <div class="rate-strip">
+        <div class="rate-box">
+          <div>
+            <div class="rate-label">سعر الصرف (دولار)</div>
+            <div class="rate-val" id="homeRateUsd">1.00 <span>USD</span></div>
+          </div>
+          <span class="badge-black">مرجع</span>
+        </div>
+        <div class="rate-box">
+          <div>
+            <div class="rate-label">الليرة السورية</div>
+            <div class="rate-val" id="homeRateSyp">— <span>ل.س</span></div>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="navigate('exchange')">تعديل</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="statProducts">0</div>
+          <div class="stat-lbl">الأصناف</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statImeis">0</div>
+          <div class="stat-lbl">أرقام IMEI / شيفرة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statSales">0</div>
+          <div class="stat-lbl">عمليات البيع</div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <button class="nav-tile featured" onclick="navigate('lookup')">
+          <div class="tile-icon">⌕</div>
+          <div class="tile-title">بحث وفحص بالمسح</div>
+          <div class="tile-sub">مسح IMEI أو الشيفرة وعرض التفاصيل مع خيار الحذف أو الإبقاء</div>
+        </button>
+
+        <button class="nav-tile" onclick="navigate('add')">
+          <div class="tile-icon">+</div>
+          <div class="tile-title">إضافة منتجات</div>
+          <div class="tile-sub">اسم المنتج مع مسح عدة أرقام شيفرة و IMEI</div>
+        </button>
+
+        <button class="nav-tile" onclick="navigate('sell')">
+          <div class="tile-icon">⇄</div>
+          <div class="tile-title">إضافة بيع</div>
+          <div class="tile-sub">خصم الكمية وإضافة IMEI لمنتج موجود مسبقاً</div>
+        </button>
+
+        <button class="nav-tile" onclick="navigate('exchange')">
+          <div class="tile-icon">¤</div>
+          <div class="tile-title">التسعير حسب سعر الصرف</div>
+          <div class="tile-sub">عرض وتحويل الأسعار بالليرة السورية والدولار</div>
+        </button>
+
+        <button class="nav-tile" onclick="navigate('catalog')">
+          <div class="tile-icon">☰</div>
+          <div class="tile-title">قائمة الأسعار والمخزون</div>
+          <div class="tile-sub">استعراض سريع للأسعار والكميات المتوفرة</div>
+        </button>
+
+        <button class="nav-tile" onclick="navigate('settings')">
+          <div class="tile-icon">⚙</div>
+          <div class="tile-title">ربط Google Sheets</div>
+          <div class="tile-sub">معرّف الملف ورابط Apps Script للمزامنة الفورية</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="page-add" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">إضافة منتجات</h1>
+          <p class="page-desc">أضف اسم المنتج والأسعار ثم امسح أكثر من رمز شيفرة أو IMEI</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
+      </div>
+
+      <div class="card">
+        <form id="addProductForm" class="form-grid" onsubmit="saveProduct(event)">
+          <div class="form-grid two">
+            <div class="field">
+              <label>اسم المنتج</label>
+              <input id="prodName" type="text" placeholder="مثال: Redmi Note 14 256GB" required />
+            </div>
+            <div class="field">
+              <label>سعر البيع (بالدولار $)</label>
+              <input id="prodPriceUsd" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <div class="form-grid two">
+            <div class="field">
+              <label>الكمية الأولية (تُحدّث تلقائياً بعدد الـ IMEI إن وُجدت)</label>
+              <input id="prodQty" type="number" min="0" value="1" />
+            </div>
+            <div class="field">
+              <label>ملاحظة / فئة (اختياري)</label>
+              <input id="prodNote" type="text" placeholder="مثال: نسخة رسمية - كفالة" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>إضافة أرقام الشيفرة / IMEI (يمكن إضافة أكثر من رقم)</label>
+            <div class="input-wrap">
+              <input id="prodImeiInput" type="text" inputmode="numeric" placeholder="أدخل أو امسح رمز الشيفرة / IMEI" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftImei();}" />
+              <button type="button" class="btn btn-dark btn-sm" onclick="openScanner('add-imei')">📷 مسح</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="addDraftImei()">إضافة</button>
+            </div>
+            <div id="draftImeiChips" class="imei-chips"></div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="submit" class="btn btn-primary">حفظ المنتج ومزامنته</button>
+            <button type="button" class="btn btn-soft" onclick="resetAddForm()">تفريغ الحقول</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="page-sell" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">إضافة بيع وإدارة IMEI</h1>
+          <p class="page-desc">تنفيذ بيع ينقص الكمية، أو إلحاق أرقام IMEI جديدة لمنتج موجود مسبقاً</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:800;">تسجيل عملية بيع (ينقص الكمية)</h3>
+        <form onsubmit="submitSale(event)" class="form-grid">
+          <div class="form-grid two">
+            <div class="field">
+              <label>اختر المنتج</label>
+              <select id="saleProductSelect" required onchange="syncSalePrice()"></select>
+            </div>
+            <div class="field">
+              <label>الكمية المباعة</label>
+              <input id="saleQty" type="number" min="1" value="1" required />
+            </div>
+          </div>
+          <div class="form-grid two">
+            <div class="field">
+              <label>رقم IMEI المباع (اختياري — يُحذف من المخزون عند البيع)</label>
+              <div class="input-wrap">
+                <input id="saleImei" type="text" placeholder="امسح أو اكتب IMEI" />
+                <button type="button" class="btn btn-dark btn-sm" onclick="openScanner('sale-imei')">📷</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>سعر البيع للوحدة ($)</label>
+              <input id="salePriceUsd" type="number" step="0.01" min="0" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark">تأكيد البيع وخصم الكمية</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:16px; font-weight:800;">إضافة أرقام IMEI لمنتج موجود مسبقاً</h3>
+          <span class="badge-green">تراكمي</span>
+        </div>
+        <form onsubmit="appendImeisToExisting(event)" class="form-grid">
+          <div class="field">
+            <label>المنتج الموجود</label>
+            <select id="appendProductSelect" required></select>
+          </div>
+          <div class="field">
+            <label>أرقام IMEI / الشيفرة الجديدة (افصل بفاصلة أو سطر أو امسح)</label>
+            <div class="input-wrap">
+              <textarea id="appendImeiText" rows="2" placeholder="مثال: 358912001122334, 358912001122335"></textarea>
+              <button type="button" class="btn btn-dark btn-sm" onclick="openScanner('append-imei')">📷 مسح</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">إضافة الأرقام ورفع المخزون</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:15px; font-weight:800;">آخر عمليات البيع</h3>
+        <div id="salesLog" class="product-list"></div>
+      </div>
+    </section>
+
+    <section id="page-lookup" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">فحص الشيفرة / IMEI</h1>
+          <p class="page-desc">امسح أو أدخل الرمز لعرض التفاصيل الكاملة واختيار الحذف أو الإبقاء</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
+      </div>
+
+      <div class="lookup-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <span style="font-weight:800; font-size:15px;">بحث سريع بالرمز</span>
+          <span class="badge-green">كاميرا مباشرة</span>
+        </div>
+        <div class="input-wrap">
+          <input id="lookupInput" type="text" placeholder="اكتب أو امسح رقم IMEI أو الشيفرة..." onkeydown="if(event.key==='Enter')runLookup()" />
+          <button class="btn btn-primary" onclick="openScanner('lookup')">📷 مسح</button>
+          <button class="btn btn-soft" onclick="runLookup()">بحث</button>
+        </div>
+      </div>
+
+      <div id="lookupResultArea"></div>
+    </section>
+
+    <section id="page-exchange" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">التسعير حسب سعر الصرف</h1>
+          <p class="page-desc">عرض سعر الصرف والأسعار بالليرة السورية والدولار بشكل فوري</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
+      </div>
+
+      <div class="card-dark">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:700;">سعر الصرف المعتمد</div>
+            <div style="font-size:26px; font-weight:800; color:#4ade80;" id="rateDisplayBanner">1$ = 15,000 ل.س</div>
+          </div>
+          <span class="badge-green">مباشر</span>
+        </div>
+        <div class="input-wrap">
+          <input id="exchangeRateInput" type="number" step="1" min="1" placeholder="أدخل سعر صرف 1 دولار بالليرة السورية" />
+          <button class="btn btn-primary" onclick="updateExchangeRate()">حفظ السعر</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:800;">حاسبة التسعير الفورية</h3>
+        <div class="form-grid two">
+          <div class="field">
+            <label>السعر بالدولار ($)</label>
+            <input id="calcUsd" type="number" step="0.01" placeholder="100" oninput="calcFromUsd()" />
+          </div>
+          <div class="field">
+            <label>السعر بالليرة السورية (ل.س)</label>
+            <input id="calcSyp" type="number" step="1" placeholder="1500000" oninput="calcFromSyp()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:800;">أسعار المنتجات بالعملتين</h3>
+        <div id="exchangeCatalog" class="product-list"></div>
+      </div>
+    </section>
+
+    <section id="page-catalog" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">قائمة الأسعار والمخزون</h1>
+          <p class="page-desc">بحث فوري بالاسم أو الشيفرة مع الأسعار بالدولار والليرة السورية</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="navigate('add')">+ منتج</button>
+      </div>
+      <div class="card" style="padding:12px;">
+        <input id="catalogSearch" type="text" placeholder="ابحث باسم المنتج أو برقم IMEI..." oninput="renderCatalog()" />
+      </div>
+      <div id="catalogList" class="product-list"></div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">ربط Google Sheets</h1>
+          <p class="page-desc">معرّف الملف ورابط Google Apps Script للمزامنة المباشرة</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
+      </div>
+
+      <div class="card">
+        <form onsubmit="saveSheetConfig(event)" class="form-grid">
+          <div class="field">
+            <label>معرّف ملف Google Sheets (Spreadsheet ID)</label>
+            <input id="sheetIdInput" type="text" placeholder="مثال: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" />
+          </div>
+          <div class="field">
+            <label>رابط Web App الخاص بـ Google Apps Script</label>
+            <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">حفظ إعدادات الربط</button>
+            <button type="button" class="btn btn-dark" onclick="syncWithSheet('pull')">سحب من الشيت</button>
+            <button type="button" class="btn btn-soft" onclick="syncWithSheet('push')">رفع إلى الشيت</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:15px; font-weight:800;">كود Google Apps Script الجاهز</h3>
+          <button class="btn btn-soft btn-sm" onclick="copyAppsScript()">نسخ الكود</button>
+        </div>
+        <pre id="appsScriptCode" class="code-box"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="التنقل السفلي">
+    <button class="nav-btn active" data-nav="home" onclick="navigate('home')">
+      <span>⌂</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-btn" data-nav="add" onclick="navigate('add')">
+      <span>＋</span>
+      <span>إضافة</span>
+    </button>
+    <div class="nav-scan-wrap">
+      <button class="nav-scan-fab" onclick="openScanner('lookup')" title="مسح باركود أو IMEI">
+        <span style="font-size:18px; line-height:1;">⌕</span>
+        <span>مسح</span>
+      </button>
+    </div>
+    <button class="nav-btn" data-nav="sell" onclick="navigate('sell')">
+      <span>⇄</span>
+      <span>بيع</span>
+    </button>
+    <button class="nav-btn" data-nav="exchange" onclick="navigate('exchange')">
+      <span>¤</span>
+      <span>الصرف</span>
+    </button>
+  </nav>
+
+  <div id="scannerModal" class="modal-backdrop" onclick="if(event.target===this)closeScanner()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="scannerTitle">مسح الباركود / IMEI</strong>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff;" onclick="closeScanner()">إغلاق</button>
+      </div>
+      <div class="modal-body">
+        <div id="qr-reader"></div>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0; text-align:center;">
+          وجّه الكاميرا نحو رمز الشيفرة أو IMEI — يدعم الالتقاط التلقائي.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'taseera_state_v1';
+    const APPS_SCRIPT_TEMPLATE = `const SHEET_NAMES = {
+  products: 'Products',
+  sales: 'Sales',
+  meta: 'Meta'
+};
+
+function doGet(e) {
+  const spreadsheetId = (e.parameter.spreadsheetId || '').trim();
+  const ss = openSheet(spreadsheetId);
+  ensureSheets(ss);
+
+  const products = readTable(ss.getSheetByName(SHEET_NAMES.products)).map(r => ({
+    id: String(r.id || ''),
+    name: String(r.name || ''),
+    priceUsd: Number(r.priceUsd || 0),
+    qty: Number(r.qty || 0),
+    note: String(r.note || ''),
+    imeis: r.imeis ? String(r.imeis).split('|').map(s => s.trim()).filter(Boolean) : []
+  }));
+
+  const sales = readTable(ss.getSheetByName(SHEET_NAMES.sales)).map(r => ({
+    id: String(r.id || ''),
+    productId: String(r.productId || ''),
+    productName: String(r.productName || ''),
+    qty: Number(r.qty || 1),
+    priceUsd: Number(r.priceUsd || 0),
+    imei: String(r.imei || ''),
+    date: String(r.date || '')
+  }));
+
+  const metaRows = readTable(ss.getSheetByName(SHEET_NAMES.meta));
+  const rateRow = metaRows.find(m => m.key === 'rateSypPerUsd');
+  const rateSypPerUsd = rateRow ? Number(rateRow.value || 15000) : 15000;
+
+  return jsonOut({ ok: true, products, sales, rateSypPerUsd });
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  const ss = openSheet(body.spreadsheetId || '');
+  ensureSheets(ss);
+
+  const pSheet = ss.getSheetByName(SHEET_NAMES.products);
+  const sSheet = ss.getSheetByName(SHEET_NAMES.sales);
+  const mSheet = ss.getSheetByName(SHEET_NAMES.meta);
+
+  pSheet.clearContents();
+  pSheet.appendRow(['id', 'name', 'priceUsd', 'qty', 'note', 'imeis']);
+  (body.products || []).forEach(p => {
+    pSheet.appendRow([
+      p.id, p.name, p.priceUsd, p.qty, p.note || '',
+      Array.isArray(p.imeis) ? p.imeis.join(' | ') : ''
+    ]);
+  });
+
+  sSheet.clearContents();
+  sSheet.appendRow(['id', 'productId', 'productName', 'qty', 'priceUsd', 'imei', 'date']);
+  (body.sales || []).forEach(s => {
+    sSheet.appendRow([s.id, s.productId, s.productName, s.qty, s.priceUsd, s.imei || '', s.date]);
+  });
+
+  mSheet.clearContents();
+  mSheet.appendRow(['key', 'value']);
+  mSheet.appendRow(['rateSypPerUsd', Number(body.rateSypPerUsd || 15000)]);
+
+  return jsonOut({ ok: true, updatedAt: new Date().toISOString() });
+}
+
+function openSheet(id) {
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function ensureSheets(ss) {
+  Object.values(SHEET_NAMES).forEach(name => {
+    if (!ss.getSheetByName(name)) ss.insertSheet(name);
+  });
+}
+
+function readTable(sheet) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0];
+  return values.slice(1).filter(r => r.some(c => c !== '')).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    let state = loadState();
+    let draftImeis = [];
+    let scannerInstance = null;
+    let scannerMode = 'lookup';
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        rateSypPerUsd: 15000,
+        sheetId: '',
+        scriptUrl: '',
+        products: [
+          {
+            id: 'p1',
+            name: 'iPhone 15 128GB',
+            priceUsd: 690,
+            qty: 2,
+            note: 'نسخة أصلية',
+            imeis: ['354120987654321', '354120987654322']
+          },
+          {
+            id: 'p2',
+            name: 'Redmi Note 14 Pro',
+            priceUsd: 245,
+            qty: 3,
+            note: 'شحن سريع',
+            imeis: ['861234059988771']
+          }
+        ],
+        sales: []
+      };
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function navigate(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.nav === pageId);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function formatSyp(usd) {
+      const val = Math.round((Number(usd) || 0) * (Number(state.rateSypPerUsd) || 0));
+      return val.toLocaleString('ar-SY') + ' ل.س';
+    }
+
+    function addDraftImei() {
+      const input = document.getElementById('prodImeiInput');
+      const code = (input.value || '').trim();
+      if (!code) return;
+      if (draftImeis.includes(code)) return showToast('هذا الرمز مضاف بالفعل');
+      draftImeis.push(code);
+      input.value = '';
+      renderDraftChips();
+    }
+
+    function removeDraftImei(code) {
+      draftImeis = draftImeis.filter(c => c !== code);
+      renderDraftChips();
+    }
+
+    function renderDraftChips() {
+      const wrap = document.getElementById('draftImeiChips');
+      wrap.innerHTML = draftImeis.map(code => `
+        <span class="chip">${escapeHtml(code)} <button type="button" onclick="removeDraftImei('${escapeJs(code)}')">×</button></span>
+      `).join('');
+    }
+
+    function resetAddForm() {
+      document.getElementById('addProductForm').reset();
+      draftImeis = [];
+      renderDraftChips();
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('prodName').value.trim();
+      const priceUsd = parseFloat(document.getElementById('prodPriceUsd').value) || 0;
+      const note = document.getElementById('prodNote').value.trim();
+      const pending = (document.getElementById('prodImeiInput').value || '').trim();
+      if (pending && !draftImeis.includes(pending)) draftImeis.push(pending);
+
+      const manualQty = parseInt(document.getElementById('prodQty').value, 10) || 0;
+      const qty = draftImeis.length > 0 ? Math.max(manualQty, draftImeis.length) : manualQty;
+
+      const existing = state.products.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.priceUsd = priceUsd;
+        existing.qty += qty;
+        if (note) existing.note = note;
+        draftImeis.forEach(code => { if (!existing.imeis.includes(code)) existing.imeis.push(code); });
+        showToast('تم تحديث المنتج وإضافة أرقام IMEI');
+      } else {
+        state.products.unshift({
+          id: 'p_' + Date.now(),
+          name,
+          priceUsd,
+          qty,
+          note,
+          imeis: [...draftImeis]
+        });
+        showToast('تمت إضافة المنتج بنجاح');
+      }
+
+      saveLocal();
+      resetAddForm();
+      renderAll();
+      if (state.scriptUrl) syncWithSheet('push', true);
+    }
+
+    function populateProductSelects() {
+      const opts = state.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (متوفر: ${p.qty})</option>`).join('');
+      const s1 = document.getElementById('saleProductSelect');
+      const s2 = document.getElementById('appendProductSelect');
+      if (s1) s1.innerHTML = opts || '<option value="">لا توجد منتجات</option>';
+      if (s2) s2.innerHTML = opts || '<option value="">لا توجد منتجات</option>';
+      syncSalePrice();
+    }
+
+    function syncSalePrice() {
+      const sel = document.getElementById('saleProductSelect');
+      const inp = document.getElementById('salePriceUsd');
+      if (!sel || !inp) return;
+      const p = state.products.find(x => x.id === sel.value);
+      if (p) inp.value = p.priceUsd;
+    }
+
+    function submitSale(e) {
+      e.preventDefault();
+      const pid = document.getElementById('saleProductSelect').value;
+      const qty = parseInt(document.getElementById('saleQty').value, 10) || 1;
+      const imei = (document.getElementById('saleImei').value || '').trim();
+      const priceUsd = parseFloat(document.getElementById('salePriceUsd').value) || 0;
+
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return showToast('اختر منتجاً أولاً');
+      if (p.qty < qty) return showToast('الكمية المتوفرة غير كافية');
+
+      p.qty -= qty;
+      if (imei) p.imeis = p.imeis.filter(c => c !== imei);
+
+      state.sales.unshift({
+        id: 's_' + Date.now(),
+        productId: p.id,
+        productName: p.name,
+        qty,
+        priceUsd,
+        imei,
+        date: new Date().toLocaleString('ar-SY')
+      });
+
+      document.getElementById('saleImei').value = '';
+      document.getElementById('saleQty').value = 1;
+      saveLocal();
+      renderAll();
+      showToast('تم تسجيل البيع وخصم الكمية');
+      if (state.scriptUrl) syncWithSheet('push', true);
+    }
+
+    function appendImeisToExisting(e) {
+      e.preventDefault();
+      const pid = document.getElementById('appendProductSelect').value;
+      const raw = document.getElementById('appendImeiText').value || '';
+      const codes = raw.split(/[\n,،\s]+/).map(s => s.trim()).filter(Boolean);
+      if (!codes.length) return showToast('أدخل رقماً واحداً على الأقل');
+
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+
+      let added = 0;
+      codes.forEach(c => {
+        if (!p.imeis.includes(c)) {
+          p.imeis.push(c);
+          added++;
+        }
+      });
+      p.qty += added;
+      document.getElementById('appendImeiText').value = '';
+      saveLocal();
+      renderAll();
+      showToast(`تمت إضافة ${added} رقم IMEI وتحديث الكمية`);
+      if (state.scriptUrl) syncWithSheet('push', true);
+    }
+
+    function runLookup(forcedCode) {
+      const input = document.getElementById('lookupInput');
+      const code = (forcedCode !== undefined ? forcedCode : input.value || '').trim();
+      if (forcedCode !== undefined) input.value = code;
+      const area = document.getElementById('lookupResultArea');
+      if (!code) { area.innerHTML = ''; return; }
+
+      let foundProduct = null;
+      let matchedImei = null;
+
+      for (const p of state.products) {
+        const hit = (p.imeis || []).find(c => c.toLowerCase() === code.toLowerCase());
+        if (hit) { foundProduct = p; matchedImei = hit; break; }
+      }
+
+      if (!foundProduct) {
+        area.innerHTML = `
+          <div class="card empty-state">
+            لم يتم العثور على أي منتج مرتبط بالرمز <strong>${escapeHtml(code)}</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="lookup-result-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <span class="badge-green">تم العثور عليه</span>
+              <h3 style="margin:6px 0 0; font-size:19px; font-weight:800;">${escapeHtml(foundProduct.name)}</h3>
+            </div>
+            <div class="price-pair">
+              <div class="price-usd">$${foundProduct.priceUsd}</div>
+              <div class="price-syp">${formatSyp(foundProduct.priceUsd)}</div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-box">
+              <div class="k">الرمز المطابق</div>
+              <div class="v">${escapeHtml(matchedImei)}</div>
+            </div>
+            <div class="detail-box">
+              <div class="k">الكمية المتبقية</div>
+              <div class="v">${foundProduct.qty}</div>
+            </div>
+            <div class="detail-box">
+              <div class="k">إجمالي أرقام IMEI المسجلة</div>
+              <div class="v">${foundProduct.imeis.length}</div>
+            </div>
+            <div class="detail-box">
+              <div class="k">ملاحظة</div>
+              <div class="v">${escapeHtml(foundProduct.note || '—')}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="deleteMatchedImei('${foundProduct.id}', '${escapeJs(matchedImei)}')">
+              🗑 حذف هذا الرقم من السجل
+            </button>
+            <button class="btn btn-dark" onclick="keepMatchedImei()">
+              ✓ إبقاء كما هو
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteMatchedImei(productId, imei) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      p.imeis = p.imeis.filter(c => c !== imei);
+      if (p.qty > 0) p.qty -= 1;
+      saveLocal();
+      renderAll();
+      document.getElementById('lookupResultArea').innerHTML = `
+        <div class="card empty-state" style="border-color:#fecaca; color:var(--danger);">
+          تم حذف الرمز <strong>${escapeHtml(imei)}</strong> وتحديث الكمية.
+        </div>
+      `;
+      showToast('تم حذف الرقم وتحديث المخزون');
+      if (state.scriptUrl) syncWithSheet('push', true);
+    }
+
+    function keepMatchedImei() {
+      showToast('تم الإبقاء على السجل دون تغيير');
+    }
+
+    function updateExchangeRate() {
+      const val = parseFloat(document.getElementById('exchangeRateInput').value);
+      if (!val || val <= 0) return showToast('أدخل سعر صرف صحيح');
+      state.rateSypPerUsd = val;
+      saveLocal();
+      renderAll();
+      showToast('تم تحديث سعر الصرف');
+      if (state.scriptUrl) syncWithSheet('push', true);
+    }
+
+    function calcFromUsd() {
+      const usd = parseFloat(document.getElementById('calcUsd').value) || 0;
+      document.getElementById('calcSyp').value = Math.round(usd * state.rateSypPerUsd) || '';
+    }
+
+    function calcFromSyp() {
+      const syp = parseFloat(document.getElementById('calcSyp').value) || 0;
+      document.getElementById('calcUsd').value = state.rateSypPerUsd ? (syp / state.rateSypPerUsd).toFixed(2) : '';
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('catalogSearch')?.value || '').trim().toLowerCase();
+      const filtered = state.products.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        (p.imeis || []).some(c => c.toLowerCase().includes(q))
+      );
+
+      const html = filtered.length ? filtered.map(p => `
+        <div class="product-item">
+          <div>
+            <div class="product-name">${escapeHtml(p.name)}</div>
+            <div class="product-meta">الكمية: <strong>${p.qty}</strong> • IMEI مسجلة: <strong>${p.imeis.length}</strong> ${p.note ? '• ' + escapeHtml(p.note) : ''}</div>
+          </div>
+          <div class="price-pair">
+            <div class="price-usd">$${p.priceUsd}</div>
+            <div class="price-syp">${formatSyp(p.priceUsd)}</div>
+          </div>
+        </div>
+      `).join('') : '<div class="card empty-state">لا توجد منتجات مطابقة.</div>';
+
+      const target = document.getElementById('catalogList');
+      if (target) target.innerHTML = html;
+
+      const exTarget = document.getElementById('exchangeCatalog');
+      if (exTarget) {
+        exTarget.innerHTML = state.products.map(p => `
+          <div class="product-item">
+            <div class="product-name">${escapeHtml(p.name)}</div>
+            <div class="price-pair">
+              <div class="price-usd">$${p.priceUsd}</div>
+              <div class="price-syp">${formatSyp(p.priceUsd)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderSalesLog() {
+      const el = document.getElementById('salesLog');
+      if (!el) return;
+      if (!state.sales.length) {
+        el.innerHTML = '<div class="empty-state">لا توجد عمليات بيع مسجلة بعد.</div>';
+        return;
+      }
+      el.innerHTML = state.sales.slice(0, 15).map(s => `
+        <div class="product-item">
+          <div>
+            <div class="product-name">${escapeHtml(s.productName)} × ${s.qty}</div>
+            <div class="product-meta">${s.imei ? 'IMEI: ' + escapeHtml(s.imei) + ' • ' : ''}${escapeHtml(s.date)}</div>
+          </div>
+          <div class="price-pair">
+            <div class="price-usd">$${(s.priceUsd * s.qty).toFixed(2)}</div>
+            <div class="price-syp">${formatSyp(s.priceUsd * s.qty)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveSheetConfig(e) {
+      e.preventDefault();
+      state.sheetId = document.getElementById('sheetIdInput').value.trim();
+      state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+      saveLocal();
+      updateSyncPill();
+      showToast('تم حفظ إعدادات Google Sheets');
+    }
+
+    function updateSyncPill(mode) {
+      const pill = document.getElementById('syncPill');
+      const txt = document.getElementById('syncText');
+      pill.classList.remove('connected', 'syncing', 'error');
+      if (mode === 'syncing') { pill.classList.add('syncing'); txt.textContent = 'مزامنة...'; return; }
+      if (mode === 'error') { pill.classList.add('error'); txt.textContent = 'خطأ ربط'; return; }
+      if (state.scriptUrl) { pill.classList.add('connected'); txt.textContent = 'مرتبط'; }
+      else { txt.textContent = 'محلي'; }
+    }
+
+    async function syncWithSheet(direction, silent = false) {
+      if (!state.scriptUrl) {
+        if (!silent) showToast('أدخل رابط Google Apps Script أولاً');
+        return;
+      }
+      updateSyncPill('syncing');
+      try {
+        if (direction === 'pull') {
+          const url = new URL(state.scriptUrl);
+          if (state.sheetId) url.searchParams.set('spreadsheetId', state.sheetId);
+          const res = await fetch(url.toString());
+          const data = await res.json();
+          if (!data.ok) throw new Error('Bad response');
+          state.products = data.products || state.products;
+          state.sales = data.sales || state.sales;
+          if (data.rateSypPerUsd) state.rateSypPerUsd = Number(data.rateSypPerUsd);
+          saveLocal();
+          renderAll();
+          updateSyncPill();
+          if (!silent) showToast('تم السحب من Google Sheets');
+        } else {
+          await fetch(state.scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              spreadsheetId: state.sheetId,
+              rateSypPerUsd: state.rateSypPerUsd,
+              products: state.products,
+              sales: state.sales
+            })
+          });
+          updateSyncPill();
+          if (!silent) showToast('تم إرسال التحديث إلى Google Sheets');
+        }
+      } catch (err) {
+        updateSyncPill('error');
+        if (!silent) showToast('تعذر الاتصال بالسكربت');
+      }
+    }
+
+    function copyAppsScript() {
+      navigator.clipboard?.writeText(APPS_SCRIPT_TEMPLATE);
+      showToast('تم نسخ كود Google Apps Script');
+    }
+
+    function openScanner(mode) {
+      scannerMode = mode;
+      const titles = {
+        'add-imei': 'مسح IMEI لإضافته للمنتج',
+        'sale-imei': 'مسح IMEI للعملية البيعية',
+        'append-imei': 'مسح IMEI لمنتج موجود',
+        'lookup': 'مسح الشيفرة / IMEI للبحث'
+      };
+      document.getElementById('scannerTitle').textContent = titles[mode] || 'مسح الرمز';
+      document.getElementById('scannerModal').classList.add('open');
+
+      if (!window.Html5Qrcode) return showToast('مكتبة الكاميرا غير متاحة');
+      scannerInstance = new Html5Qrcode('qr-reader');
+      scannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 140 } },
+        (decodedText) => {
+          const code = (decodedText || '').trim();
+          closeScanner();
+          if (scannerMode === 'add-imei') {
+            document.getElementById('prodImeiInput').value = code;
+            addDraftImei();
+          } else if (scannerMode === 'sale-imei') {
+            document.getElementById('saleImei').value = code;
+          } else if (scannerMode === 'append-imei') {
+            const ta = document.getElementById('appendImeiText');
+            ta.value = ta.value ? ta.value + ', ' + code : code;
+          } else {
+            navigate('lookup');
+            runLookup(code);
+          }
+          showToast('تم التقاط الرمز: ' + code);
+        },
+        () => {}
+      ).catch(() => {
+        showToast('تعذر تشغيل الكاميرا — يمكنك الإدخال يدوياً');
+      });
+    }
+
+    function closeScanner() {
+      document.getElementById('scannerModal').classList.remove('open');
+      if (scannerInstance) {
+        scannerInstance.stop().then(() => scannerInstance.clear()).catch(() => {});
+        scannerInstance = null;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('homeRateSyp').innerHTML = `${Number(state.rateSypPerUsd).toLocaleString('ar-SY')} <span>ل.س</span>`;
+      document.getElementById('rateDisplayBanner').textContent = `1$ = ${Number(state.rateSypPerUsd).toLocaleString('ar-SY')} ل.س`;
+      const exInp = document.getElementById('exchangeRateInput');
+      if (exInp && document.activeElement !== exInp) exInp.value = state.rateSypPerUsd;
+
+      const totalImeis = state.products.reduce((sum, p) => sum + (p.imeis ? p.imeis.length : 0), 0);
+      document.getElementById('statProducts').textContent = state.products.length;
+      document.getElementById('statImeis').textContent = totalImeis;
+      document.getElementById('statSales').textContent = state.sales.length;
+
+      document.getElementById('sheetIdInput').value = state.sheetId || '';
+      document.getElementById('scriptUrlInput').value = state.scriptUrl || '';
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+
+      populateProductSelects();
+      renderCatalog();
+      renderSalesLog();
+      updateSyncPill();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function escapeJs(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // تسجيل Service Worker مدمج ديناميكياً لتفعيل تثبيت PWA من GitHub Pages
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        const swCode = `
+          const CACHE_NAME = 'taseera-cache-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './manifest.json'])));
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installAppBtn')?.classList.add('show');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast('من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installAppBtn')?.classList.remove('show');
+    }
+
+    renderAll();
+    if (state.scriptUrl) syncWithSheet('pull', true);
+  </script>
+</body>
+</html>
