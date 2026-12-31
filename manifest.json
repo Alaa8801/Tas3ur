@@ -1,0 +1,27 @@
+{
+  "name": "تسعيرة - إدارة الأسعار والمخزون",
+  "short_name": "تسعيرة",
+  "description": "تطبيق تسعيرة لمتابعة الأسعار، الباركود و IMEI، البيع، وسعر الصرف مع Google Sheets",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6fbf7",
+  "theme_color": "#16a34a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2316a34a'/%3E%3Crect x='34' y='34' width='124' height='124' rx='28' fill='%230b0f0c'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='74' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2316a34a'/%3E%3Crect x='88' y='88' width='336' height='336' rx='72' fill='%230b0f0c'/%3E%3Ctext x='256' y='318' font-family='Arial,sans-serif' font-size='200' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
