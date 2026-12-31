@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
       --bg: #f6fbf7;
@@ -335,8 +335,9 @@
     .modal-card { width: 100%; max-width: 480px; background: #fff; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); }
     .modal-head { background: var(--ink); color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
     .modal-body { padding: 16px; }
-    .scan-stage { position: relative; width: 100%; border-radius: var(--radius-sm); overflow: hidden; background: #0b0f0c; min-height: 280px; }
-    .scan-line { position: absolute; left: 8%; right: 8%; top: 50%; height: 3px; background: var(--accent-2); box-shadow: 0 0 14px var(--accent-2); transform: translateY(-50%); pointer-events: none; z-index: 5; }
+    .scan-stage { position: relative; width: 100%; border-radius: var(--radius-sm); overflow: hidden; background: #0b0f0c; min-height: 260px; }
+    .scan-stage video { width: 100%; height: 270px; object-fit: cover; display: block; }
+    .scan-line { position: absolute; left: 6%; right: 6%; top: 50%; height: 3px; background: var(--accent-2); box-shadow: 0 0 14px var(--accent-2); transform: translateY(-50%); pointer-events: none; z-index: 5; }
 
     .toast {
       position: fixed;
@@ -647,16 +648,26 @@
       </div>
       <div class="modal-body">
         <div class="scan-stage">
-          <div id="qr-reader" style="width:100%;"></div>
+          <video id="scanVideo" playsinline autoplay muted></video>
           <div class="scan-line"></div>
+          <canvas id="scanCanvas" style="display:none;"></canvas>
         </div>
+
+        <div id="zoomWrap" style="display:none; align-items:center; gap:8px; margin-top:10px;">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">تقريب:</span>
+          <input id="zoomRange" type="range" min="1" max="3" step="0.1" value="1" oninput="applyZoom(this.value)" style="padding:0;" />
+        </div>
+
         <div style="display:flex; gap:8px; margin-top:10px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="torchBtn" class="btn btn-soft btn-sm" onclick="toggleTorch()" style="display:none;">💡 الفلاش</button>
           <label class="btn btn-soft btn-sm" style="cursor:pointer;">
-            التقاط من صورة
+            📷 من صورة
             <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(event)" />
           </label>
-          <button type="button" class="btn btn-dark btn-sm" onclick="playBeep()">اختبار صوت طوط</button>
-          <span id="scanStatus" style="font-size:12px; color:var(--muted); font-weight:700;">جاري التشغيل...</span>
+          <button type="button" class="btn btn-dark btn-sm" onclick="playBeep()">اختبار طوط</button>
+        </div>
+        <div id="scanStatus" style="font-size:12.5px; color:var(--accent); font-weight:800; text-align:center; margin-top:8px;">
+          جاري تشغيل الكاميرا...
         </div>
       </div>
     </div>
@@ -665,7 +676,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'taseera_clean_v3';
+    const STORAGE_KEY = 'taseera_final_v4';
     const APPS_SCRIPT_TEMPLATE = `const SHEET_NAMES = { products: 'Products', sales: 'Sales', meta: 'Meta' };
 
 function doGet(e) {
@@ -751,11 +762,15 @@ function jsonOut(obj) {
 
     let state = loadState();
     let draftImeis = [];
-    let fallbackScanner = null;
     let scannerMode = 'lookup';
     let scanLocked = false;
     let deferredInstallPrompt = null;
     let audioCtx = null;
+    let zxingReader = null;
+    let activeStream = null;
+    let activeTrack = null;
+    let scanTimer = null;
+    let torchOn = false;
 
     function loadState() {
       try {
@@ -1085,128 +1100,204 @@ function jsonOut(obj) {
       }, 140);
     }
 
-    function tryApplyContinuousFocus() {
-      try {
-        const video = document.querySelector('#qr-reader video');
-        const track = video?.srcObject?.getVideoTracks?.()[0];
-        if (!track?.applyConstraints) return;
-        const caps = track.getCapabilities?.() || {};
-        const adv = {};
-        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
-          adv.focusMode = 'continuous';
-        }
-        if (Object.keys(adv).length) {
-          track.applyConstraints({ advanced: [adv] }).catch(() => {});
-        }
-      } catch (e) {}
+    function createHighSensitivityHints() {
+      if (!window.ZXing) return null;
+      const hints = new Map();
+      const formats = [
+        ZXing.BarcodeFormat.CODE_128,
+        ZXing.BarcodeFormat.CODE_39,
+        ZXing.BarcodeFormat.CODE_93,
+        ZXing.BarcodeFormat.EAN_13,
+        ZXing.BarcodeFormat.EAN_8,
+        ZXing.BarcodeFormat.UPC_A,
+        ZXing.BarcodeFormat.UPC_E,
+        ZXing.BarcodeFormat.ITF,
+        ZXing.BarcodeFormat.CODABAR,
+        ZXing.BarcodeFormat.QR_CODE,
+        ZXing.BarcodeFormat.DATA_MATRIX
+      ];
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+      hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      hints.set(ZXing.DecodeHintType.ASSUME_GS1, false);
+      return hints;
+    }
+
+    function enhanceCanvasForLowQuality(ctx, w, h) {
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      const contrast = 1.65;
+      const intercept = 128 * (1 - contrast);
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        const val = Math.max(0, Math.min(255, gray * contrast + intercept));
+        d[i] = d[i + 1] = d[i + 2] = val;
+      }
+      ctx.putImageData(img, 0, 0);
     }
 
     async function openScanner(mode) {
       scannerMode = mode;
       scanLocked = false;
+      torchOn = false;
       closeScannerKeepModal();
       document.getElementById('scannerModal').classList.add('open');
 
       const statusEl = document.getElementById('scanStatus');
-      const qrDiv = document.getElementById('qr-reader');
-      qrDiv.innerHTML = '';
+      const videoEl = document.getElementById('scanVideo');
+      const canvasEl = document.getElementById('scanCanvas');
+      const zoomWrap = document.getElementById('zoomWrap');
+      const torchBtn = document.getElementById('torchBtn');
+      zoomWrap.style.display = 'none';
+      torchBtn.style.display = 'none';
       statusEl.textContent = 'جاري تشغيل الكاميرا...';
 
-      if (!window.Html5Qrcode) {
-        statusEl.textContent = 'تعذر تحميل مكتبة المسح — استخدم "التقاط من صورة"';
+      if (!navigator.mediaDevices?.getUserMedia) {
+        statusEl.textContent = 'المتصفح لا يدعم الكاميرا المباشرة — استخدم "من صورة"';
         return;
       }
 
-      const formats = [
-        Html5QrcodeSupportedFormats.QR_CODE,
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.CODE_93,
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.UPC_E,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.CODABAR,
-        Html5QrcodeSupportedFormats.DATA_MATRIX
-      ];
-
-      fallbackScanner = new Html5Qrcode('qr-reader', {
-        formatsToSupport: formats,
-        useBarCodeDetectorIfSupported: false,
-        verbose: false
-      });
-
-      const config = {
-        fps: 24,
-        qrbox: (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.max(220, Math.min(Math.floor(viewfinderWidth * 0.88), 420));
-          const h = Math.max(95, Math.min(Math.floor(viewfinderHeight * 0.55), 220));
-          return { width: w, height: h };
-        },
-        experimentalFeatures: { useBarCodeDetectorIfSupported: false },
-        rememberLastUsedCamera: true
-      };
-
-      const startWithConstraint = (cameraArg) =>
-        fallbackScanner.start(
-          cameraArg,
-          config,
-          (decodedText) => handleScannedCode(decodedText),
-          () => {}
-        );
-
       try {
-        await startWithConstraint({ facingMode: 'environment' });
-        statusEl.textContent = 'جاهز — وجّه الرمز داخل الإطار';
-        tryApplyContinuousFocus();
-      } catch (err1) {
-        try {
-          const cams = await Html5Qrcode.getCameras();
-          if (!cams || !cams.length) throw err1;
-          const backCam = cams.find(c => /back|rear|environment|خلفي/i.test(c.label)) || cams[cams.length - 1];
-          await startWithConstraint(backCam.id);
-          statusEl.textContent = 'جاهز — وجّه الرمز داخل الإطار';
-          tryApplyContinuousFocus();
-        } catch (err2) {
-          const msg = String(err2?.message || err1?.message || '');
-          if (/permission|denied|notallowed/i.test(msg)) {
-            statusEl.textContent = 'تم رفض إذن الكاميرا من المتصفح';
-          } else if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
-            statusEl.textContent = 'الكاميرا تتطلب HTTPS (مثل GitHub Pages)';
-          } else {
-            statusEl.textContent = 'تعذر فتح الكاميرا — جرّب "التقاط من صورة"';
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280, min: 640 },
+            height: { ideal: 720, min: 480 }
           }
+        });
+      } catch (err) {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        } catch (err2) {
+          statusEl.textContent = 'تعذر فتح الكاميرا — تأكد من HTTPS وإذن الكاميرا';
+          return;
         }
       }
+
+      videoEl.srcObject = activeStream;
+      await videoEl.play().catch(() => {});
+
+      activeTrack = activeStream.getVideoTracks()[0] || null;
+      if (activeTrack?.getCapabilities) {
+        const caps = activeTrack.getCapabilities();
+        if (caps.torch) torchBtn.style.display = 'inline-flex';
+        if (caps.zoom) {
+          const z = document.getElementById('zoomRange');
+          z.min = caps.zoom.min || 1;
+          z.max = Math.min(caps.zoom.max || 3, 4);
+          z.step = caps.zoom.step || 0.1;
+          z.value = caps.zoom.min || 1;
+          zoomWrap.style.display = 'flex';
+        }
+        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+          activeTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+        }
+      }
+
+      const hints = createHighSensitivityHints();
+      zxingReader = window.ZXing ? new ZXing.BrowserMultiFormatReader(hints, 120) : null;
+      statusEl.textContent = 'جاهز — أبعد الهاتف قليلاً ووجّه الباركود أفقياً';
+
+      const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+      let frameCount = 0;
+
+      const scanLoop = () => {
+        if (scanLocked || !activeStream) return;
+        if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+          const vw = videoEl.videoWidth;
+          const vh = videoEl.videoHeight;
+          const isWideStrip = frameCount % 2 === 0;
+          const sx = isWideStrip ? Math.floor(vw * 0.04) : 0;
+          const sy = isWideStrip ? Math.floor(vh * 0.25) : 0;
+          const sw = isWideStrip ? Math.floor(vw * 0.92) : vw;
+          const sh = isWideStrip ? Math.floor(vh * 0.50) : vh;
+
+          canvasEl.width = sw;
+          canvasEl.height = sh;
+          ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, sw, sh);
+
+          if (frameCount % 3 === 1) {
+            enhanceCanvasForLowQuality(ctx, sw, sh);
+          }
+
+          if (zxingReader) {
+            try {
+              const luminance = new ZXing.HTMLCanvasElementLuminanceSource(canvasEl);
+              const binarizer = new ZXing.HybridBinarizer(luminance);
+              const bitmap = new ZXing.BinaryBitmap(binarizer);
+              const result = zxingReader.reader.decode(bitmap);
+              if (result?.getText) {
+                handleScannedCode(result.getText());
+                return;
+              }
+            } catch (e) {}
+          }
+          frameCount++;
+        }
+        scanTimer = setTimeout(scanLoop, 110);
+      };
+
+      scanLoop();
+    }
+
+    function applyZoom(val) {
+      if (!activeTrack?.applyConstraints) return;
+      activeTrack.applyConstraints({ advanced: [{ zoom: Number(val) }] }).catch(() => {});
+    }
+
+    function toggleTorch() {
+      if (!activeTrack?.applyConstraints) return;
+      torchOn = !torchOn;
+      activeTrack.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+      document.getElementById('torchBtn').textContent = torchOn ? '💡 إيقاف' : '💡 الفلاش';
     }
 
     async function scanFromFile(e) {
       const file = e.target.files?.[0];
       e.target.value = '';
-      if (!file || !window.Html5Qrcode) return;
+      if (!file) return;
       const statusEl = document.getElementById('scanStatus');
-      statusEl.textContent = 'جاري تحليل الصورة...';
+      statusEl.textContent = 'جاري تحليل الصورة بدقة عالية...';
       try {
-        if (fallbackScanner) {
-          await fallbackScanner.stop().catch(() => {});
-        }
-        const tmp = new Html5Qrcode('qr-reader', { verbose: false });
-        const decoded = await tmp.scanFile(file, true);
-        await tmp.clear().catch(() => {});
-        handleScannedCode(decoded);
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = imgUrl;
+        await img.decode();
+
+        const canvas = document.getElementById('scanCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        const hints = createHighSensitivityHints();
+        const reader = new ZXing.MultiFormatReader();
+        reader.setHints(hints);
+
+        try {
+          const bmp1 = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
+          const r1 = reader.decode(bmp1);
+          URL.revokeObjectURL(imgUrl);
+          handleScannedCode(r1.getText());
+          return;
+        } catch (e1) {}
+
+        enhanceCanvasForLowQuality(ctx, canvas.width, canvas.height);
+        const bmp2 = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
+        const r2 = reader.decode(bmp2);
+        URL.revokeObjectURL(imgUrl);
+        handleScannedCode(r2.getText());
       } catch (err) {
-        statusEl.textContent = 'لم يتضح الرمز في الصورة — جرّب إضاءة أقوى';
-        showToast('لم يتم التعرف على الكود');
+        statusEl.textContent = 'لم يتضح الرمز — قرّب الكود مع إضاءة واضحة';
+        showToast('لم يتم التعرف على الكود في الصورة');
       }
     }
 
     function closeScannerKeepModal() {
-      if (fallbackScanner) {
-        const inst = fallbackScanner;
-        fallbackScanner = null;
-        inst.stop().then(() => inst.clear()).catch(() => {});
-      }
+      if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+      if (zxingReader) { try { zxingReader.reset(); } catch (e) {} zxingReader = null; }
+      if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
+      activeTrack = null;
     }
 
     function closeScanner() {
@@ -1241,7 +1332,7 @@ function jsonOut(obj) {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         const swCode = `
-          const CACHE_NAME = 'taseera-clean-v3';
+          const CACHE_NAME = 'taseera-final-v4';
           self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './manifest.json']))); });
           self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
           self.addEventListener('fetch', (e) => {
