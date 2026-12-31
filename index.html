@@ -152,13 +152,63 @@
       margin-bottom: 14px;
     }
 
-    .rate-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    /* حاسبة التسعير الفورية المميزة في الواجهة الرئيسية */
+    .instant-calc-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 65%, #dcfce7 100%);
+      border: 2px solid var(--accent-2);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.11);
+      margin-bottom: 14px;
+    }
+
+    .instant-calc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .instant-calc-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 600px) {
+      .calc-pair-grid { grid-template-columns: 1fr; }
+      .calc-swap-icon { justify-self: center; transform: rotate(90deg); }
+    }
+
+    .calc-swap-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 3px;
+    }
+
+    .rate-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
 
     .rate-box {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 13px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -166,36 +216,102 @@
     }
 
     .rate-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .rate-val { font-size: 19px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .rate-val { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 2px; }
     .rate-val span { font-size: 12px; color: var(--accent); font-weight: 700; }
 
     .badge-black { background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
     .badge-green { background: var(--surface-soft); color: var(--accent); border: 1px solid #bbf7d0; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 
-    .section-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (min-width: 720px) { .section-grid { grid-template-columns: repeat(3, 1fr); } }
+    /* فاصل السهمين المتقابلين حول الأقسام */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #bbf7d0, var(--accent-2));
+    }
+    .section-divider::after {
+      background: linear-gradient(270deg, transparent, #bbf7d0, var(--accent-2));
+    }
+    .divider-arrows {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent-2);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
 
-    .nav-tile {
+    /* توزيع طولي للأقسام على عرض التطبيق */
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .nav-row-btn {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 18px 16px;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
       text-align: right;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
 
-    .nav-tile:hover { transform: translateY(-2px); border-color: var(--accent-2); box-shadow: var(--shadow-md); }
-    .nav-tile .tile-icon { width: 44px; height: 44px; border-radius: 13px; background: var(--surface-soft); color: var(--accent); display: grid; place-items: center; }
-    .nav-tile.featured { border: 1.5px solid var(--accent); background: var(--surface-soft); }
-    .nav-tile.featured .tile-icon { background: var(--ink); color: #4ade80; }
-    .tile-title { font-size: 15.5px; font-weight: 800; }
-    .tile-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .nav-row-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-2);
+      box-shadow: var(--shadow-sm);
+    }
 
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .nav-row-main { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+    .nav-row-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      border: 1px solid #bbf7d0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-row-btn.featured {
+      border: 1.5px solid var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .nav-row-btn.featured .nav-row-icon {
+      background: var(--ink);
+      color: #4ade80;
+      border-color: var(--ink);
+    }
+
+    .tile-title { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+    .tile-sub { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+    .nav-row-arrow { color: var(--accent); flex-shrink: 0; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 13px 14px; }
     .stat-num { font-size: 20px; font-weight: 800; color: var(--ink); }
     .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
@@ -253,9 +369,7 @@
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       overflow: hidden;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
     .product-card.open { border-color: var(--accent); box-shadow: var(--shadow-sm); }
 
     .product-item {
@@ -267,57 +381,60 @@
       gap: 12px;
       cursor: pointer;
     }
-
     .product-item:hover { background: #fafdfb; }
-
     .product-name { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .product-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .price-pair { text-align: left; }
     .price-usd { font-size: 16px; font-weight: 800; color: var(--accent); }
     .price-syp { font-size: 12.5px; font-weight: 700; color: var(--ink); }
 
-    .imei-drawer {
-      display: none;
-      border-top: 1px dashed var(--line);
-      background: var(--surface-soft);
-      padding: 12px 16px 14px;
-    }
-
+    .imei-drawer { display: none; border-top: 1px dashed var(--line); background: var(--surface-soft); padding: 12px 16px 14px; }
     .product-card.open .imei-drawer { display: block; }
-
-    .imei-drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
+    .imei-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12.5px; font-weight: 800; }
     .imei-rows { display: grid; gap: 7px; }
-
-    .imei-row {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .imei-row { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .imei-code { font-weight: 800; font-size: 13px; direction: ltr; letter-spacing: 0.4px; }
     .imei-actions { display: flex; gap: 6px; }
 
     .lookup-hero { background: var(--surface-soft); border: 1.5px solid #bbf7d0; border-radius: var(--radius-lg); padding: 20px; margin-bottom: 14px; }
     .lookup-result-card { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-md); }
 
-    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 16px; }
     .detail-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 13px; }
     .detail-box .k { font-size: 11px; color: var(--muted); font-weight: 700; }
     .detail-box .v { font-size: 14.5px; font-weight: 800; margin-top: 2px; word-break: break-all; }
+
+    /* حاسبة التسعير والأرباح داخل نتيجة المسح */
+    .lookup-pricing-box {
+      background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+      border: 1.5px solid var(--accent-2);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+
+    .lookup-pricing-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .lookup-final-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid #bbf7d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     .bottom-nav {
       position: fixed;
@@ -350,12 +467,10 @@
       cursor: pointer;
       height: 100%;
     }
-
     .nav-btn svg { width: 26px; height: 26px; stroke-width: 2.2; }
     .nav-btn.active { color: var(--accent); }
 
     .nav-scan-wrap { position: relative; display: flex; justify-content: center; align-items: center; height: 100%; }
-
     .nav-scan-fab {
       width: 66px;
       height: 66px;
@@ -371,7 +486,6 @@
       cursor: pointer;
       transform: translateY(-16px);
     }
-
     .nav-scan-fab svg { width: 28px; height: 28px; }
     .nav-scan-fab span { font-size: 10.5px; font-weight: 800; margin-top: 1px; }
 
@@ -450,20 +564,45 @@
 
   <main class="container">
     <section id="page-home" class="page active">
+      <!-- حاسبة التسعير الفورية في صدارة الرئيسية -->
+      <div class="instant-calc-card">
+        <div class="instant-calc-head">
+          <div class="instant-calc-title">
+            <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+            حاسبة التسعير الفورية
+          </div>
+          <span class="badge-black" id="homeRateBadge">الصرف: غير محدد</span>
+        </div>
+
+        <div class="calc-pair-grid">
+          <div class="field" style="margin:0;">
+            <label>السعر بالدولار ($)</label>
+            <input id="calcUsd" type="number" step="0.01" placeholder="0.00" oninput="calcFromUsd()" />
+          </div>
+          <div class="calc-swap-icon" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 8H5m0 0 3-3M5 8l3 3M5 16h14m0 0-3-3m3 3-3 3"/></svg>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>السعر بالليرة السورية (ل.س)</label>
+            <input id="calcSyp" type="number" step="1" placeholder="0" oninput="calcFromSyp()" />
+          </div>
+        </div>
+      </div>
+
       <div class="rate-strip">
         <div class="rate-box">
           <div>
-            <div class="rate-label">سعر الصرف (دولار)</div>
-            <div class="rate-val">1.00 <span>USD</span></div>
+            <div class="rate-label">سعر الصرف المعتمد</div>
+            <div class="rate-val" id="homeRateSyp">غير محدد</div>
           </div>
-          <span class="badge-black">مرجع</span>
+          <button class="btn btn-soft btn-sm" onclick="navigate('exchange')">تعديل الصرف</button>
         </div>
         <div class="rate-box">
           <div>
-            <div class="rate-label">الليرة السورية</div>
-            <div class="rate-val" id="homeRateSyp">غير محدد</div>
+            <div class="rate-label">المرجع</div>
+            <div class="rate-val">1.00 <span>USD</span></div>
           </div>
-          <button class="btn btn-soft btn-sm" onclick="navigate('exchange')">تعديل</button>
+          <span class="badge-green">مباشر</span>
         </div>
       </div>
 
@@ -473,49 +612,100 @@
         <div class="stat-card"><div class="stat-num" id="statSales">0</div><div class="stat-lbl">عمليات البيع</div></div>
       </div>
 
-      <div class="section-grid">
-        <button class="nav-tile featured" onclick="navigate('lookup')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M7 12h10"/></svg>
+      <!-- فاصل علوي بسهمين متقابلين -->
+      <div class="section-divider" aria-hidden="true">
+        <div class="divider-arrows">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5m0 0 4-4M5 12l4 4M15 8l4 4-4 4"/></svg>
+          <span>الأقسام</span>
+        </div>
+      </div>
+
+      <!-- توزيع طولي للأقسام على عرض التطبيق -->
+      <div class="section-stack">
+        <button class="nav-row-btn featured" onclick="navigate('lookup')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M7 12h10"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">بحث وفحص بالمسح</div>
+              <div class="tile-sub">مسح IMEI أو الشيفرة وعرض التفاصيل مع تسعير الأرباح والحذف أو الإبقاء</div>
+            </div>
           </div>
-          <div class="tile-title">بحث وفحص بالمسح</div>
-          <div class="tile-sub">مسح IMEI أو الشيفرة وعرض التفاصيل مع الحذف أو الإبقاء</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="nav-tile" onclick="navigate('add')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+
+        <button class="nav-row-btn" onclick="navigate('add')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">إضافة منتجات</div>
+              <div class="tile-sub">اسم المنتج مع مسح عدة أرقام شيفرة و IMEI</div>
+            </div>
           </div>
-          <div class="tile-title">إضافة منتجات</div>
-          <div class="tile-sub">اسم المنتج مع مسح عدة أرقام شيفرة و IMEI</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="nav-tile" onclick="navigate('sell')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+
+        <button class="nav-row-btn" onclick="navigate('sell')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">إضافة بيع</div>
+              <div class="tile-sub">خصم الكمية وإضافة IMEI لمنتج موجود مسبقاً</div>
+            </div>
           </div>
-          <div class="tile-title">إضافة بيع</div>
-          <div class="tile-sub">خصم الكمية وإضافة IMEI لمنتج موجود مسبقاً</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="nav-tile" onclick="navigate('exchange')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6.5v11"/></svg>
+
+        <button class="nav-row-btn" onclick="navigate('exchange')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6.5v11"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">التسعير حسب سعر الصرف</div>
+              <div class="tile-sub">تحديث سعر الصرف واستعراض جدول الأسعار بالعملتين</div>
+            </div>
           </div>
-          <div class="tile-title">التسعير حسب سعر الصرف</div>
-          <div class="tile-sub">عرض وتحويل الأسعار بالليرة السورية والدولار</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="nav-tile" onclick="navigate('catalog')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+
+        <button class="nav-row-btn" onclick="navigate('catalog')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">قائمة الأسعار والمخزون</div>
+              <div class="tile-sub">اضغط على أي جهاز لعرض قائمة IMEI الخاصة به</div>
+            </div>
           </div>
-          <div class="tile-title">قائمة الأسعار والمخزون</div>
-          <div class="tile-sub">اضغط على أي جهاز لعرض قائمة IMEI الخاصة به</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="nav-tile" onclick="navigate('settings')">
-          <div class="tile-icon">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+
+        <button class="nav-row-btn" onclick="navigate('settings')">
+          <div class="nav-row-main">
+            <div class="nav-row-icon">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </div>
+            <div>
+              <div class="tile-title">ربط Google Sheets</div>
+              <div class="tile-sub">معرّف الملف ورابط Apps Script للمزامنة المباشرة</div>
+            </div>
           </div>
-          <div class="tile-title">ربط Google Sheets</div>
-          <div class="tile-sub">معرّف الملف ورابط Apps Script للمزامنة المباشرة</div>
+          <svg class="ico nav-row-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         </button>
+      </div>
+
+      <!-- فاصل سفلي بسهمين متقابلين -->
+      <div class="section-divider" aria-hidden="true">
+        <div class="divider-arrows">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5m0 0 4-4M5 12l4 4M15 8l4 4-4 4"/></svg>
+        </div>
       </div>
     </section>
 
@@ -606,7 +796,7 @@
 
     <section id="page-lookup" class="page">
       <div class="page-head">
-        <div><h1 class="page-title">فحص الشيفرة / IMEI</h1><p class="page-desc">امسح أو أدخل الرمز لعرض التفاصيل واختيار الحذف أو الإبقاء</p></div>
+        <div><h1 class="page-title">فحص الشيفرة / IMEI</h1><p class="page-desc">امسح أو أدخل الرمز لعرض التفاصيل وحساب السعر النهائي للعميل</p></div>
         <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
       </div>
       <div class="lookup-hero">
@@ -625,7 +815,7 @@
 
     <section id="page-exchange" class="page">
       <div class="page-head">
-        <div><h1 class="page-title">التسعير حسب سعر الصرف</h1><p class="page-desc">عرض سعر الصرف والأسعار بالليرة السورية والدولار</p></div>
+        <div><h1 class="page-title">التسعير حسب سعر الصرف</h1><p class="page-desc">تحديث سعر الصرف واستعراض أسعار المنتجات بالعملتين</p></div>
         <button class="btn btn-soft btn-sm" onclick="navigate('home')">الرئيسية</button>
       </div>
       <div class="card-accent">
@@ -639,13 +829,6 @@
         <div class="input-wrap">
           <input id="exchangeRateInput" type="number" step="1" min="1" />
           <button class="btn btn-primary" onclick="updateExchangeRate()">حفظ السعر</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 12px; font-size:16px; font-weight:800;">حاسبة التسعير الفورية</h3>
-        <div class="form-grid two">
-          <div class="field"><label>السعر بالدولار ($)</label><input id="calcUsd" type="number" step="0.01" oninput="calcFromUsd()" /></div>
-          <div class="field"><label>السعر بالليرة السورية (ل.س)</label><input id="calcSyp" type="number" step="1" oninput="calcFromSyp()" /></div>
         </div>
       </div>
       <div class="card">
@@ -757,7 +940,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'taseera_final_v5';
+    const STORAGE_KEY = 'taseera_final_v6';
     const APPS_SCRIPT_TEMPLATE = `const SHEET_NAMES = { products: 'Products', sales: 'Sales', meta: 'Meta' };
 
 function doGet(e) {
@@ -853,6 +1036,7 @@ function jsonOut(obj) {
     let activeTrack = null;
     let scanTimer = null;
     let torchOn = false;
+    let currentLookupBaseUsd = 0;
 
     function loadState() {
       try {
@@ -1039,11 +1223,15 @@ function jsonOut(obj) {
         area.innerHTML = `<div class="card empty-state">لم يتم العثور على <strong>${escapeHtml(code)}</strong></div>`;
         return;
       }
+
+      currentLookupBaseUsd = Number(found.priceUsd) || 0;
+      const baseSyp = state.rateSypPerUsd ? Math.round(currentLookupBaseUsd * state.rateSypPerUsd) : 0;
+
       area.innerHTML = `
         <div class="lookup-result-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div><span class="badge-green">مطابق</span><h3 style="margin:6px 0 0; font-size:19px; font-weight:800;">${escapeHtml(found.name)}</h3></div>
-            <div class="price-pair"><div class="price-usd">$${found.priceUsd}</div><div class="price-syp">${formatSyp(found.priceUsd)}</div></div>
+            <div class="price-pair"><div class="price-usd">$${currentLookupBaseUsd}</div><div class="price-syp">${formatSyp(currentLookupBaseUsd)}</div></div>
           </div>
           <div class="detail-grid">
             <div class="detail-box"><div class="k">الرمز</div><div class="v">${escapeHtml(matched)}</div></div>
@@ -1051,11 +1239,64 @@ function jsonOut(obj) {
             <div class="detail-box"><div class="k">عدد IMEI</div><div class="v">${found.imeis.length}</div></div>
             <div class="detail-box"><div class="k">ملاحظة</div><div class="v">${escapeHtml(found.note || '—')}</div></div>
           </div>
+
+          <div class="lookup-pricing-box">
+            <div class="lookup-pricing-head">
+              <span>تحديد ربح / سعر للعميل</span>
+              <span class="badge-black">تلقائي</span>
+            </div>
+            <div class="form-grid two">
+              <div class="field" style="margin:0;">
+                <label>إضافة ربح بالدولار ($)</label>
+                <input id="lookupProfitUsd" type="number" step="0.01" placeholder="0.00" oninput="recalcLookupFromUsdProfit()" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>إضافة ربح بالليرة السورية (ل.س)</label>
+                <input id="lookupProfitSyp" type="number" step="1" placeholder="0" oninput="recalcLookupFromSypProfit()" />
+              </div>
+            </div>
+            <div class="lookup-final-bar">
+              <div>
+                <div class="rate-label">السعر النهائي للعميل ($)</div>
+                <div class="price-usd" id="lookupFinalUsd">$${currentLookupBaseUsd.toFixed(2)}</div>
+              </div>
+              <div style="text-align:left;">
+                <div class="rate-label">السعر النهائي للعميل (ل.س)</div>
+                <div class="price-syp" id="lookupFinalSyp">${state.rateSypPerUsd ? baseSyp.toLocaleString('ar-SY') + ' ل.س' : '—'}</div>
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-danger" onclick="deleteMatchedImei('${found.id}','${escapeJs(matched)}')">حذف الرقم</button>
             <button class="btn btn-soft" onclick="showToast('تم الإبقاء على السجل')">إبقاء كما هو</button>
           </div>
         </div>`;
+    }
+
+    function recalcLookupFromUsdProfit() {
+      const pUsd = parseFloat(document.getElementById('lookupProfitUsd')?.value) || 0;
+      const rate = Number(state.rateSypPerUsd) || 0;
+      const pSyp = rate ? Math.round(pUsd * rate) : 0;
+      const sypInput = document.getElementById('lookupProfitSyp');
+      if (sypInput) sypInput.value = pUsd ? pSyp : '';
+      updateLookupFinalDisplay(currentLookupBaseUsd + pUsd);
+    }
+
+    function recalcLookupFromSypProfit() {
+      const pSyp = parseFloat(document.getElementById('lookupProfitSyp')?.value) || 0;
+      const rate = Number(state.rateSypPerUsd) || 0;
+      const pUsd = rate ? pSyp / rate : 0;
+      const usdInput = document.getElementById('lookupProfitUsd');
+      if (usdInput) usdInput.value = pSyp && rate ? pUsd.toFixed(2) : '';
+      updateLookupFinalDisplay(currentLookupBaseUsd + pUsd);
+    }
+
+    function updateLookupFinalDisplay(totalUsd) {
+      const usdEl = document.getElementById('lookupFinalUsd');
+      const sypEl = document.getElementById('lookupFinalSyp');
+      if (usdEl) usdEl.textContent = '$' + (Number(totalUsd) || 0).toFixed(2);
+      if (sypEl) sypEl.textContent = formatSyp(totalUsd);
     }
 
     function deleteMatchedImei(productId, imei) {
@@ -1081,13 +1322,17 @@ function jsonOut(obj) {
     }
 
     function calcFromUsd() {
-      const usd = parseFloat(document.getElementById('calcUsd').value) || 0;
-      document.getElementById('calcSyp').value = state.rateSypPerUsd ? Math.round(usd * state.rateSypPerUsd) : '';
+      const usd = parseFloat(document.getElementById('calcUsd').value);
+      const sypEl = document.getElementById('calcSyp');
+      if (isNaN(usd)) { sypEl.value = ''; return; }
+      sypEl.value = state.rateSypPerUsd ? Math.round(usd * state.rateSypPerUsd) : '';
     }
 
     function calcFromSyp() {
-      const syp = parseFloat(document.getElementById('calcSyp').value) || 0;
-      document.getElementById('calcUsd').value = state.rateSypPerUsd ? (syp / state.rateSypPerUsd).toFixed(2) : '';
+      const syp = parseFloat(document.getElementById('calcSyp').value);
+      const usdEl = document.getElementById('calcUsd');
+      if (isNaN(syp)) { usdEl.value = ''; return; }
+      usdEl.value = state.rateSypPerUsd ? (syp / state.rateSypPerUsd).toFixed(2) : '';
     }
 
     function renderCatalog() {
@@ -1447,8 +1692,11 @@ function jsonOut(obj) {
     }
 
     function renderAll() {
+      const rateFormatted = state.rateSypPerUsd ? `${Number(state.rateSypPerUsd).toLocaleString('ar-SY')} ل.س` : 'غير محدد';
       document.getElementById('homeRateSyp').innerHTML = state.rateSypPerUsd ? `${Number(state.rateSypPerUsd).toLocaleString('ar-SY')} <span>ل.س</span>` : 'غير محدد';
-      document.getElementById('rateDisplayBanner').textContent = state.rateSypPerUsd ? `1$ = ${Number(state.rateSypPerUsd).toLocaleString('ar-SY')} ل.س` : 'غير محدد';
+      document.getElementById('homeRateBadge').textContent = `الصرف: ${rateFormatted}`;
+      document.getElementById('rateDisplayBanner').textContent = state.rateSypPerUsd ? `1$ = ${rateFormatted}` : 'غير محدد';
+
       const exInp = document.getElementById('exchangeRateInput');
       if (exInp && document.activeElement !== exInp) exInp.value = state.rateSypPerUsd || '';
 
@@ -1473,7 +1721,7 @@ function jsonOut(obj) {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         const swCode = `
-          const CACHE_NAME = 'taseera-final-v5';
+          const CACHE_NAME = 'taseera-final-v6';
           self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './manifest.json']))); });
           self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
           self.addEventListener('fetch', (e) => {
